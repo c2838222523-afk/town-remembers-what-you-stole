@@ -110,7 +110,7 @@ function drawDialogue(ctx,W,H){
   ctx.fillStyle='#2b2d42'; ctx.font='20px Georgia,serif';
   wrap(ctx,'“'+d.line+'”',bx+116,by+102,bw-150,26,3);
   const choices = d.trade ? tradeChoices() : dialogueChoices();
-  choices.slice(0,7).forEach((c,i)=>{
+  choices.slice(0,8).forEach((c,i)=>{
     const cx=bx+28+(i%2)*((bw-56)/2+8), cy=by+178+Math.floor(i/2)*38, cw=(bw-72)/2;
     ctx.fillStyle='#fff3d6'; rr(ctx,cx,cy,cw,32,10); ctx.fill();
     ctx.strokeStyle='#d9a441'; ctx.lineWidth=1.6; ctx.stroke();
