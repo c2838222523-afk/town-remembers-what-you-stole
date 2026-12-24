@@ -105,6 +105,7 @@ export function dialogueChoices() {
   const d = G.dialogue; if (!d) return [];
   const npc = d.npc, out = [];
   out.push({ label:'💬 Chat', fn:()=>chat(npc) });
+  if (npc.helpedDay !== G.day) out.push({ label:'🤝 Offer a hand', fn:()=>helpNeighbour(npc) });
   out.push({ label:'🗞️ Ask what the town is saying', fn:()=>askRumours(npc) });
   if (d.carried!=null) out.push({ label:`↩️ Give back the ${G.things[d.carried].name}`, fn:()=>returnThing(npc, G.things[d.carried]) });
   const giftable = bagThings().find(t=>!t.stolen || t.owner!==npc.id);
@@ -136,6 +137,32 @@ function chat(npc) {
   };
   npc.attitude = clamp(npc.attitude+2,-100,100);
   setLine(topics[npc.role] || pick(npc.hello));
+}
+
+// A small favour, done in person. In Bramblewick that is a headline:
+// it is remembered by the neighbour and repeated like everything else.
+function helpNeighbour(npc) {
+  const favours = {
+    baker:'You carry two sacks of flour in from the cart. Marta pretends it was nothing and tells Ines it was everything.',
+    smith:'You work the bellows for an hour. Bram grunts. From Bram, that is a speech.',
+    innkeeper:'You stack chairs and sweep the inn yard. Ines pays you in soup and one excellent rumour.',
+    fisher:'You untangle Tomas’s nets, knot by knot. The heron watches, learning nothing.',
+    kid:'You rescue Pippa’s marble from the fountain drain. You are now, officially, a hero.',
+    mayor:'You straighten every notice on the board. Odell calls it “civic virtue” and writes it down.',
+    herbalist:'You weed the herb garden and only pull up one wrong plant. Sana forgives the plant.',
+    merchant:'You help Felix re-stack his stall. He checks your pockets afterwards, out of habit.',
+    farmer:'You collect eggs while the goose is elsewhere. Greta is impressed and slightly suspicious.',
+    miller:'You haul grain up the mill steps. Nils shows you the whole town from the top.',
+    librarian:'You reshelve a tower of books. Rosa stamps your hand like a due date.',
+    musician:'You hold Wren’s songbook against the wind. A verse improves on the spot.',
+  };
+  npc.helpedDay = G.day; G.deeds.helped++;
+  G.energy = clamp(G.energy-8,0,100);
+  recordDeed({ key:`help-${npc.id}-${G.day}`, type:'help', victim:npc.id,
+    text:`the newcomer lent ${npc.name.split(' ')[0]} a hand, unasked.` },
+    witnessesNear(npc.x,npc.y,240));
+  sfx.good();
+  setLine(favours[npc.role] || 'You help. It is noticed. Everything here is.');
 }
 
 function askRumours(npc) {
