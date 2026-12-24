@@ -108,6 +108,8 @@ export function drawWorld(ctx,W,H) {
   }});
   ents.sort((a,b)=>a.y-b.y).forEach(e=>e.fn());
 
+  drawLaundry(ctx,t,gust);
+  drawBirds(ctx,t,v);
   // speech bubbles above the sorting, where they can be read
   for(const n of G.npcs) if(n.bubbleT>0 && n.bubble) bubble(ctx,n.x,n.y-86,n.bubble);
   ctx.restore();
@@ -263,6 +265,34 @@ function drawGoose(ctx,x,y,t){
   shadow(ctx,x,y+8,20,6); ctx.font='36px serif';ctx.textAlign='center';
   ctx.fillText('🪿',x,y+8+Math.abs(Math.sin(t*9))*4);
   label(ctx,'HONK',x,y-34,15,'#b91c1c');
+}
+// Washing strung between the inn and Wren's cottage, snapping in the wind.
+function drawLaundry(ctx,t,gust){
+  const x1=1425,y1=1085,x2=1560,y2=1175;
+  ctx.strokeStyle='rgba(90,70,50,.7)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x1,y1);
+  ctx.quadraticCurveTo((x1+x2)/2,(y1+y2)/2+26,x2,y2);ctx.stroke();
+  const cols=['#f28482','#fff3e0','#90caf9','#f9c74f','#b7e4c7'];
+  for(let i=0;i<5;i++){
+    const f=0.12+i*0.19, x=x1+(x2-x1)*f, y=y1+(y2-y1)*f+Math.sin(f*Math.PI)*24;
+    const flap=Math.sin(t*5+i*1.7)*(4+gust*7);
+    ctx.fillStyle=cols[i];ctx.beginPath();
+    ctx.moveTo(x-15,y);ctx.lineTo(x+15,y+3);
+    ctx.lineTo(x+13+flap,y+34);ctx.lineTo(x-13+flap*0.6,y+32);ctx.closePath();ctx.fill();
+  }
+}
+// A loose flock crosses the town now and then, gossiping in bird.
+function drawBirds(ctx,t,v){
+  const cycle=(t%47)/47;
+  if(cycle>0.42)return;
+  const bx=v.x-120+cycle/0.42*(v.w+240), by=v.y+90+Math.sin(t*0.9)*26;
+  ctx.strokeStyle='rgba(43,45,66,.75)';ctx.lineWidth=2.6;ctx.lineCap='round';
+  for(let i=0;i<7;i++){
+    const x=bx-(i%4)*44-Math.floor(i/4)*22, y=by+((i*37)%56)-26;
+    const flap=Math.sin(t*9+i*1.3)*6;
+    ctx.beginPath();ctx.moveTo(x-11,y+flap);ctx.quadraticCurveTo(x,y-5,x+2,y);
+    ctx.quadraticCurveTo(x+6,y-5,x+14,y+flap);ctx.stroke();
+  }
 }
 function bubble(ctx,x,y,text){
   ctx.font='600 16px Georgia,serif';
